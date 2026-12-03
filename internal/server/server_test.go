@@ -186,6 +186,24 @@ func TestProtectedEndpointRequiresToken(t *testing.T) {
 	}
 }
 
+func TestCORSPreflight(t *testing.T) {
+	t.Parallel()
+	ts, _ := newTestServer(t)
+	req, _ := http.NewRequest(http.MethodOptions, ts.URL+"/sep24/info", nil)
+	req.Header.Set("Origin", "http://localhost:5173")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("OPTIONS preflight: %v", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("preflight status = %d, want 204", resp.StatusCode)
+	}
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "*" {
+		t.Fatalf("Allow-Origin = %q, want *", got)
+	}
+}
+
 // --- helpers ---
 
 func decode(t *testing.T, resp *http.Response, v any) {

@@ -106,8 +106,27 @@ func New(cfg config.Config) (*Server, error) {
 		httpx.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
-	s.Handler = mux
+	s.Handler = cors(mux)
 	return s, nil
+}
+
+// cors makes the mock reachable from browser-based wallets and the dashboard,
+// which run on a different origin. A mock anchor is only ever used for local
+// and CI testing, so the policy is deliberately permissive, and preflight
+// (OPTIONS) requests are answered directly.
+func cors(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Access-Control-Allow-Origin", "*")
+		h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+		h.Set("Access-Control-Max-Age", "86400")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // fault wraps a handler with the active scenario's latency and error injection.
