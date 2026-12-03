@@ -1,0 +1,6 @@
+/anchormock
+/anchormock.exe
+/dist/
+*.out
+coverage.*
+.env

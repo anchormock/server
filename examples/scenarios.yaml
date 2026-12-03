@@ -1,0 +1,49 @@
+# Example custom scenario file.
+#
+#   anchormock --scenarios examples/scenarios.yaml
+#
+# Supplying a file replaces the built-in scenario set entirely. Each scenario
+# names the KYC outcome, the status flow a deposit/withdrawal walks, and any
+# transport faults to inject. A transaction advances one step per control-API
+# nudge (POST /control/transactions/{id}/advance), or automatically every
+# `auto_advance_seconds` when that is set above zero.
+active: slow_deposit
+
+scenarios:
+  - name: slow_deposit
+    description: Deposit crawls through every pending state on a 2s timer.
+    kyc:
+      status: ACCEPTED
+    deposit:
+      statuses:
+        - incomplete
+        - pending_user_transfer_start
+        - pending_user_transfer_complete
+        - pending_anchor
+        - pending_stellar
+        - completed
+      auto_advance_seconds: 2
+    withdraw:
+      statuses: [incomplete, pending_anchor, completed]
+
+  - name: too_small
+    description: Anchor rejects the amount as below the minimum.
+    kyc:
+      status: ACCEPTED
+    deposit:
+      statuses: [incomplete, too_small]
+    withdraw:
+      statuses: [incomplete, too_small]
+
+  - name: degraded
+    description: Works, but every call is slow and one in two returns 502.
+    kyc:
+      status: ACCEPTED
+    deposit:
+      statuses: [incomplete, pending_anchor, completed]
+    withdraw:
+      statuses: [incomplete, pending_anchor, completed]
+    fault:
+      latency_ms: 750
+      http_error_rate: 0.5
+      http_error_status: 502
