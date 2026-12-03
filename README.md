@@ -76,6 +76,7 @@ Out-of-band endpoints (never faulted) for tests and tooling to steer the mock:
 | `GET /control/scenarios` | List scenarios and the active one. |
 | `GET /control/scenario` | The active scenario in full. |
 | `PUT /control/scenario` | Switch scenario: body `{"name":"..."}`. |
+| `GET /control/transactions` | List every in-flight transaction (no token). |
 | `POST /control/transactions/{id}/advance` | Nudge a transaction one step. |
 | `GET /health` | Liveness check. |
 

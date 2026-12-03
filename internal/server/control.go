@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/anchormock/server/internal/httpx"
 )
@@ -14,7 +15,39 @@ func (s *Server) registerControl(mux *http.ServeMux) {
 	mux.HandleFunc("GET /control/scenarios", s.listScenarios)
 	mux.HandleFunc("GET /control/scenario", s.activeScenario)
 	mux.HandleFunc("PUT /control/scenario", s.setScenario)
+	mux.HandleFunc("GET /control/transactions", s.listTransactions)
 	mux.HandleFunc("POST /control/transactions/{id}/advance", s.advanceTransaction)
+}
+
+// listTransactions returns every in-flight transaction. Unlike the SEP-24
+// listing it needs no bearer token, so the dashboard can show live state
+// without running a SEP-10 handshake.
+func (s *Server) listTransactions(w http.ResponseWriter, _ *http.Request) {
+	type item struct {
+		ID        string `json:"id"`
+		Kind      string `json:"kind"`
+		Status    string `json:"status"`
+		Amount    string `json:"amount"`
+		Asset     string `json:"asset"`
+		Account   string `json:"account"`
+		Terminal  bool   `json:"terminal"`
+		StartedAt string `json:"started_at"`
+	}
+	txns := s.store.Transactions("")
+	items := make([]item, 0, len(txns))
+	for _, t := range txns {
+		items = append(items, item{
+			ID:        t.ID,
+			Kind:      string(t.Kind),
+			Status:    t.Status(),
+			Amount:    t.Amount,
+			Asset:     t.Asset,
+			Account:   t.Account,
+			Terminal:  t.Terminal(),
+			StartedAt: t.StartedAt.UTC().Format(time.RFC3339),
+		})
+	}
+	httpx.WriteJSON(w, http.StatusOK, map[string]any{"transactions": items})
 }
 
 func (s *Server) listScenarios(w http.ResponseWriter, _ *http.Request) {
