@@ -21,10 +21,13 @@ test suite.
 ## Quick start
 
 ```sh
-go run ./cmd/anchormock
+go install github.com/anchormock/server/cmd/anchormock@latest
+anchormock
 # anchormock listening on :8080
 # stellar.toml: http://localhost:8080/.well-known/stellar.toml
 ```
+
+Or from a clone: `go run ./cmd/anchormock`.
 
 Point your wallet at the home domain `localhost:8080` and run a deposit. The
 transaction walks `incomplete → pending_user_transfer_start → pending_anchor →
@@ -98,11 +101,21 @@ All optional; sensible testnet defaults are used.
 | `ANCHORMOCK_ASSET_CODE` | `USDC` | Advertised asset code. |
 | `ANCHORMOCK_SCENARIO` | `happy_path` | Scenario active at startup. |
 
+## Part of AnchorMock
+
+This is the core server. The project also includes:
+
+- **[dashboard](https://github.com/anchormock/dashboard)** — a web UI to flip
+  scenarios live and watch transactions.
+  **[Live demo →](https://anchormock.github.io/dashboard/)**
+- **[examples](https://github.com/anchormock/examples)** — a runnable
+  TypeScript wallet harness driving real SEP-10/24 flows against this server.
+
 ## Status
 
-Early but working: the Go server is tested end to end (including a real SEP-10
-sign-and-verify handshake). A web dashboard for flipping scenarios live and a
-TypeScript wallet-harness example are in progress.
+Working and released (`v0.1.0`): SEP-1/10/12/24 are implemented and tested end
+to end, including a real SEP-10 sign-and-verify handshake, with public CI on
+every push. SEP-6 and SEP-31 are on the roadmap.
 
 ## License
 
